@@ -1,41 +1,68 @@
 import React, { createContext, useState, useCallback, useContext } from 'react';
 import { promptResponseBody } from '../contracts/prompt';
+import { GoogleGenAI } from '@google/genai/web';
 
 const ChatContext = createContext();
 
 export function ChatProvider({ children }) {
-    const [message, setMessage] = useState("");
+    const [messages, setMessages] = useState([]); // { role: "user" | "system", content: string }
+    const [currentMessage, setCurrentMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
     const [response, setResponse] = useState(null);
 
-    const sendMessage = useCallback(() => {
-        if (!message) return;
+    const appendMessage = useCallback((role, content) => {
+        setMessages((prev) => [...prev, { role, content }]);
+    }, []);
+
+    const editLastMessage = useCallback((content) => {
+        setMessages((prev) => {
+            const updated = [...prev];
+            updated[updated.length - 1].content = content;
+            return updated;
+        })
+    }, []);
+
+    const sendMessage = useCallback(async (e) => {
+        e.preventDefault();
+        if (!currentMessage) return;
+
+        appendMessage("user", currentMessage);
+        setCurrentMessage("");
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        appendMessage("system", "Thinking...");
 
         setIsLoading(true);
         // Clear previous errors/responses if desired, or keep history
         setErrorMessage(null);
         setResponse(null);
 
-        // Simulated API call
-        setTimeout(() => {
-            setIsLoading(false);
+        const ai = new GoogleGenAI({
+            apiKey: ""
+        });
 
-            const result = promptResponseBody.safeParse({
-                result: `Ini result dari API dengan request: ${message}`
+        try {
+            const response = await ai.models.generateContent({
+                model: "gemini-3.5-flash",
+                contents: currentMessage
             });
 
-            if (result.error) {
-                setErrorMessage("Something went wrong");
-            } else {
-                setResponse(result.data.result);
-            }
-        }, 5000); // 5 seconds delay as in original code
-    }, [message]);
+            editLastMessage(response.text);
+        } catch (error) {
+            setErrorMessage(error.message || "An error occurred");
+            editLastMessage("An error occured. Please try again later.")
+        } finally {
+            setIsLoading(false);
+        }
+    }, [currentMessage]);
 
     const value = {
-        message,
-        setMessage,
+        messages,
+        currentMessage,
+        setCurrentMessage,
+        appendMessage,
+        editLastMessage,
         isLoading,
         errorMessage,
         response,

@@ -3,18 +3,18 @@ import { Camera, Paperclip, Send, ScanLine, Origami, Store } from 'lucide-react'
 import { useChat } from '../context/ChatContext';
 
 export default function ChatInput() {
-    const { message, setMessage, sendMessage, isLoading } = useChat();
+    const { currentMessage, setCurrentMessage, sendMessage, isLoading } = useChat();
 
     const onMessageChange = useCallback((e) => {
-        setMessage(e.target.value);
-    }, [setMessage]);
+        setCurrentMessage(e.target.value);
+    }, [setCurrentMessage]);
 
     return (
         <div className="w-full max-w-3xl mx-auto mt-8">
             {/* Input Box */}
-            <div className="bg-gray-50 rounded-2xl p-2 relative">
+            <form className="bg-gray-50 rounded-2xl p-2 relative" onSubmit={sendMessage}>
                 <input
-                    value={message}
+                    value={currentMessage}
                     onChange={onMessageChange}
                     type="text"
                     placeholder="Give me an idea to recycle...."
@@ -31,11 +31,11 @@ export default function ChatInput() {
                         </button>
                     </div>
 
-                    <button onClick={sendMessage} disabled={isLoading} className="px-6 py-2 bg-[#5F8C4A] hover:bg-[#4d733c] text-white rounded-full flex items-center gap-2 font-medium disabled:opacity-50">
+                    <button type="submit" disabled={isLoading} className="px-6 py-2 bg-[#5F8C4A] hover:bg-[#4d733c] text-white rounded-full flex items-center gap-2 font-medium disabled:opacity-50">
                         {isLoading ? 'Sending...' : 'Send'} <Send size={18} />
                     </button>
                 </div>
-            </div>
+            </form>
 
             {/* Chips */}
             <div className="flex gap-3 mt-4 flex-wrap">

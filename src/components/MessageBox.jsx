@@ -1,15 +1,8 @@
-import { useChat } from "../context/ChatContext";
-
-export function MessageBox() {
-    const { response, errorMessage, isLoading } = useChat();
-
-    if (!response && !errorMessage && !isLoading) return null;
-
+export function MessageBox({ content, role, className }) {
     return (
-        <article className="bg-gray-100 rounded-2xl py-2 px-4 w-fit mb-4">
-            {isLoading && <p className="text-gray-500">Thinking...</p>}
-            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-            {response && <p className="text-gray-800">{response}</p>}
+        <article className={`rounded-2xl py-2 px-4 w-fit mb-4 ${className} ${role ==
+            "user" ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
+            {content && <p>{content}</p>}
         </article>
     );
 }

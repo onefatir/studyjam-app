@@ -5,10 +5,11 @@ import ChatInput from './components/ChatInput';
 import Toast from './components/Toast';
 import { ChevronDown } from 'lucide-react';
 import { MessageBox } from './components/MessageBox';
+import { useChat } from './context/ChatContext';
 
 function App() {
   // const [showToast, setShowToast] = useState(true);
-
+  const { messages } = useChat();
   return (
     <Layout>
       {/* {showToast && <Toast />} */}
@@ -34,7 +35,11 @@ function App() {
               Crafting waste into treasures.
             </h1>
 
-            <MessageBox />
+            <section className='flex flex-col w-full max-h-2xl overflow-y-scroll'>
+              {messages.map((m, i) => (
+                <MessageBox key={i} {...m} className={m.role === "user" ? "ml-auto mr-4" : "ml-4 mr-auto"} />
+              ))}
+            </section>
             <ChatInput />
           </div>
         </div>
